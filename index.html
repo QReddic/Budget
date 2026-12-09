@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PayPeriod Budget" />
+  <title>PayPeriod Budget</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f6;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-bg: #dcfce7;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      padding-bottom: calc(88px + var(--safe-bottom));
+      line-height: 1.4;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 16px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .month-picker-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .month-picker {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 30px 7px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .month-picker-box::after {
+      content: "▾";
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .header-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    /* Period Segmented Control */
+    .period-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .period-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .period-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    /* Hero Summary Card */
+    .hero-card {
+      background: linear-gradient(135deg, #0f5132 0%, #166534 55%, #15803d 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(21, 128, 61, 0.22);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .hero-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 8px;
+    }
+
+    .sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    /* Surface Card */
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .paycheck-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .paycheck-row:last-child {
+      border-bottom: none;
+    }
+
+    .paycheck-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .paycheck-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .paycheck-amt {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    /* Category Filter Chips */
+    .chip-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    /* Bill / Expense Item Cards */
+    .item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .item-card.paid-state {
+      background: #f8fafc;
+      opacity: 0.82;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .item-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: #334155;
+    }
+
+    .badge.nec-high { background: var(--red-bg); color: var(--red); }
+    .badge.nec-medium { background: var(--amber-bg); color: var(--amber); }
+    .badge.nec-low { background: var(--blue-bg); color: var(--blue); }
+    .badge.cat-pill { background: var(--purple-bg); color: var(--purple); }
+
+    .item-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .status-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .status-btn.paid-on {
+      background: var(--green-bg);
+      border-color: #86efac;
+      color: var(--green-dark);
+    }
+
+    .status-btn.bank-on {
+      background: var(--blue-bg);
+      border-color: #93c5fd;
+      color: var(--blue);
+    }
+
+    .edit-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Progress & Donut Chart */
+    .bar-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.danger {
+      background: var(--red);
+    }
+
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .donut-legend {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--green-dark);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      width: 100%;
+      max-width: 560px;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(22px + var(--safe-bottom));
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .callout-info {
+      background: var(--blue-bg);
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="month-picker-box">
+        <select id="monthSelect" class="month-picker" onchange="onMonthChange(this.value)"></select>
+      </div>
+      <div class="header-btns">
+        <button class="btn" onclick="openModal('backupModal')">Backup</button>
+        <button class="btn btn-green" onclick="openRollover()">New Month →</button>
+      </div>
+    </div>
+    <div class="period-tabs">
+      <button id="period-p1" class="period-tab active" onclick="onPeriodChange('p1')">1st – 15th</button>
+      <button id="period-p2" class="period-tab" onclick="onPeriodChange('p2')">16th – 31st</button>
+    </div>
+  </header>
+
+  <main id="mainView" class="container"></main>
+
+  <nav class="bottom-nav">
+    <button id="tab-budget" class="nav-btn active" onclick="onTabChange('budget')">
+      <span style="font-size:18px;">📋</span><span>Budget</span>
+    </button>
+    <button id="tab-envelopes" class="nav-btn" onclick="onTabChange('envelopes')">
+      <span style="font-size:18px;">✉️</span><span>Envelopes</span>
+    </button>
+    <button id="tab-analytics" class="nav-btn" onclick="onTabChange('analytics')">
+      <span style="font-size:18px;">📊</span><span>Analytics</span>
+    </button>
+    <button id="tab-data" class="nav-btn" onclick="onTabChange('data')">
+      <span style="font-size:18px;">💾</span><span>Backup</span>
+    </button>
+  </nav>
+
+  <!-- Edit / Add Expense Modal -->
+  <div id="editModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="editModalHeading" style="font-size:17px;">Edit Line Item</strong>
+        <button class="btn" onclick="closeModal('editModal')">Done</button>
+      </div>
+      <input type="hidden" id="itemIdField" />
+      <div class="field">
+        <label>Budget / Plan Name</label>
+        <input type="text" id="itemNameField" class="input" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Due Date</label>
+          <input type="text" id="itemDueField" class="input" placeholder="e.g. 15 or —" />
+        </div>
+        <div class="field">
+          <label>Budgeted Amount ($)</label>
+          <input type="number" step="0.01" id="itemAmountField" class="input" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Category</label>
+          <select id="itemCategoryField" class="input">
+            <option>Home</option><option>Family</option><option>Groceries</option>
+            <option>Car</option><option>Debt</option><option>Giving</option>
+            <option>Medical</option><option>Lifestyle</option><option>Entertainment</option>
+            <option>Extra</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Necessity Level</label>
+          <select id="itemNecessityField" class="input">
+            <option>High</option><option>Medium</option><option>Low</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Transaction Type</label>
+          <select id="itemTxTypeField" class="input">
+            <option>Bank/Card</option><option>Cash</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Auto or Manual</label>
+          <select id="itemAutoField" class="input">
+            <option>Auto</option><option>Manual</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-full" style="background:var(--green);color:#fff;" onclick="saveItemModal()">Save Item</button>
+      <button id="deleteItemButton" class="btn-full" style="background:var(--red-bg);color:var(--red);" onclick="deleteItemModal()">Delete Item</button>
+    </div>
+  </div>
+
+  <!-- New Month Rollover Modal -->
+  <div id="rolloverModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:17px;">Roll Over to New Month</strong>
+        <button class="btn" onclick="closeModal('rolloverModal')">Cancel</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
+        Creates <strong id="rolloverTargetLabel" style="color:var(--text-main);"></strong> from the active month, resets all <em>Paid</em> and <em>Out of Bank</em> checkmarks, resets Cash Envelopes to $0 spent, and applies seasonal rules.
+      </p>
+      <div id="rolloverSeasonalList" style="background:var(--bg-subtle);border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:14px;"></div>
+      <button class="btn-full" style="background:var(--green);color:#fff;" onclick="confirmRollover()">Create Month</button>
+    </div>
+  </div>
+
+  <!-- JSON Backup / Restore Modal -->
+  <div id="backupModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:17px;">JSON Backup & Restore</strong>
+        <button class="btn" onclick="closeModal('backupModal')">Close</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
+        All data is stored locally in Safari on this iPhone. Import a JSON backup file to populate your budget or export a backup file anytime.
+      </p>
+      <div class="field">
+        <label>Import JSON Backup File</label>
+        <input type="file" id="backupFileInput" accept=".json,application/json" class="input" onchange="handleBackupImport(event)" />
+      </div>
+      <button class="btn-full" style="background:var(--blue);color:#fff;" onclick="downloadBackupJSON()">Download JSON Backup</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'payperiod_budget_pwa_state_v2';
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const CHART_COLORS = ['#16a34a','#2563eb','#d97706','#dc2626','#7c3aed','#0891b2','#db2777','#4f46e5','#65a30d','#475569'];
+
+    // Generic, zeroed-out template state (no personal names or amounts)
+    const STARTER_STATE = {
+      activeMonthId: '2026-12',
+      months: [
+        {
+          id: '2026-12',
+          label: 'December 2026',
+          year: 2026,
+          monthIndex: 11,
+          periods: {
+            p1: {
+              incomes: [
+                { id: 'p1_inc1', day: '25', name: 'Paycheck 1', amount: 0 },
+                { id: 'p1_inc2', day: '30', name: 'Paycheck 2', amount: 0 }
+              ],
+              items: [
+                { id: 'p1_1', due: '1', name: 'Mortgage / Rent', amount: 0, category: 'Home', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_2', due: '2', name: 'Water Utility', amount: 0, category: 'Home', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_3', due: '3', name: 'Lawn Care #1', amount: 0, category: 'Home', necessity: 'Medium', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_4', due: '7', name: 'Streaming Service A (Auto)', amount: 0, category: 'Entertainment', necessity: 'Low', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_5', due: '11', name: 'Electric Utility', amount: 0, category: 'Home', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_6', due: '12', name: 'Digital Subscription (Auto)', amount: 0, category: 'Entertainment', necessity: 'Low', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_7', due: '14', name: 'Online Membership (Auto)', amount: 0, category: 'Entertainment', necessity: 'Low', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_8', due: '15', name: 'Credit Card Payment', amount: 0, category: 'Debt', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_9', due: '—', name: 'Debt Snowball', amount: 0, category: 'Debt', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_10', due: '—', name: 'Charitable Giving', amount: 0, category: 'Giving', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_11', due: '—', name: 'Groceries #1', amount: 0, category: 'Groceries', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_12', due: '—', name: 'Groceries #2', amount: 0, category: 'Groceries', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_13', due: '—', name: 'Fuel / Gas #1', amount: 0, category: 'Car', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_14', due: '—', name: 'Medical Co-Pays', amount: 0, category: 'Medical', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_15', due: '—', name: 'Family Activities', amount: 0, category: 'Family', necessity: 'Medium', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_16', due: '—', name: 'Personal Care', amount: 0, category: 'Lifestyle', necessity: 'Medium', txType: 'Cash', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_17', due: '—', name: 'Personal Spending #1', amount: 0, category: 'Lifestyle', necessity: 'Low', txType: 'Cash', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_18', due: '—', name: 'Personal Spending #2', amount: 0, category: 'Lifestyle', necessity: 'Low', txType: 'Cash', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_19', due: '—', name: 'Emergency Savings', amount: 0, category: 'Home', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p1_20', due: '—', name: 'Miscellaneous Cash', amount: 0, category: 'Extra', necessity: 'Low', txType: 'Cash', auto: 'Manual', paid: false, cleared: false, spent: 0 }
+              ]
+            },
+            p2: {
+              incomes: [
+                { id: 'p2_inc1', day: '10', name: 'Paycheck 1', amount: 0 },
+                { id: 'p2_inc2', day: '15', name: 'Paycheck 2', amount: 0 }
+              ],
+              items: [
+                { id: 'p2_1', due: '15', name: 'Mobile & Bundle Plan (Auto)', amount: 0, category: 'Home', necessity: 'Medium', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_2', due: '15', name: 'Auto Loan #1', amount: 0, category: 'Car', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_3', due: '15', name: 'Charitable Giving', amount: 0, category: 'Giving', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_4', due: '16', name: 'Home Cleaning Service', amount: 0, category: 'Home', necessity: 'Low', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_5', due: '17', name: 'Home Security (Auto)', amount: 0, category: 'Home', necessity: 'Medium', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_6', due: '17', name: 'Life Insurance Policy (Auto)', amount: 0, category: 'Medical', necessity: 'High', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_7', due: '17', name: 'Auto Insurance (Auto)', amount: 0, category: 'Car', necessity: 'High', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_8', due: '17', name: 'Student Loan #1', amount: 0, category: 'Debt', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_9', due: '19', name: 'Auto Loan #2', amount: 0, category: 'Car', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_10', due: '19', name: 'Lawn Care #2', amount: 0, category: 'Home', necessity: 'Medium', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_11', due: '25', name: 'Student Loan #2', amount: 0, category: 'Debt', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_12', due: '26', name: 'Cloud & Media Bundle (Auto)', amount: 0, category: 'Entertainment', necessity: 'Low', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_13', due: '28', name: 'Home Internet (Auto)', amount: 0, category: 'Home', necessity: 'High', txType: 'Bank/Card', auto: 'Auto', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_14', due: '30', name: 'Credit Card Payment', amount: 0, category: 'Debt', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_15', due: '—', name: 'Debt Snowball', amount: 0, category: 'Debt', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_16', due: '—', name: 'Groceries #1', amount: 0, category: 'Groceries', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_17', due: '—', name: 'Groceries #2', amount: 0, category: 'Groceries', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_18', due: '—', name: 'Fuel / Gas #2', amount: 0, category: 'Car', necessity: 'High', txType: 'Bank/Card', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_19', due: '—', name: 'Personal Spending #1', amount: 0, category: 'Lifestyle', necessity: 'Low', txType: 'Cash', auto: 'Manual', paid: false, cleared: false, spent: 0 },
+                { id: 'p2_20', due: '—', name: 'Vacation Sinking Fund', amount: 0, category: 'Lifestyle', necessity: 'Low', txType: 'Cash', auto: 'Manual', paid: false, cleared: false, spent: 0 }
+              ]
+            }
+          }
+        }
+      ]
+    };
+
+    let appState = loadAppState();
+    let activePeriod = 'p1';
+    let activeTab = 'budget';
+    let hideZeroItems = false;
+    let selectedCategory = 'All';
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.months) && parsed.months.length) {
+            return parsed;
+          }
+        }
+      } catch (err) {}
+      return JSON.parse(JSON.stringify(STARTER_STATE));
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function currentMonth() {
+      return appState.months.find(m => m.id === appState.activeMonthId) || appState.months[0];
+    }
+
+    function formatMoney(num) {
+      const n = Number(num || 0);
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
+
+    function renderMonthDropdown() {
+      const sel = document.getElementById('monthSelect');
+      sel.innerHTML = appState.months.map(m =>
+        `<option value="${m.id}" ${m.id === appState.activeMonthId ? 'selected' : ''}>${m.label}</option>`
+      ).join('');
+    }
+
+    function onMonthChange(monthId) {
+      appState.activeMonthId = monthId;
+      persistState();
+      renderApp();
+    }
+
+    function onPeriodChange(p) {
+      activePeriod = p;
+      document.getElementById('period-p1').classList.toggle('active', p === 'p1');
+      document.getElementById('period-p2').classList.toggle('active', p === 'p2');
+      renderApp();
+    }
+
+    function onTabChange(tab) {
+      activeTab = tab;
+      ['budget', 'envelopes', 'analytics', 'data'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      renderApp();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function toggleItemFlag(id, field) {
+      const period = currentMonth().periods[activePeriod];
+      const item = period.items.find(i => i.id === id);
+      if (!item) return;
+      item[field] = !item[field];
+      if (field === 'cleared' && item.cleared) item.paid = true;
+      persistState();
+      renderApp();
+    }
+
+    function editPaycheck(idx) {
+      const period = currentMonth().periods[activePeriod];
+      const inc = period.incomes[idx];
+      const nextVal = prompt(`Update ${inc.name} ($):`, inc.amount);
+      if (nextVal !== null && !isNaN(parseFloat(nextVal))) {
+        inc.amount = parseFloat(nextVal);
+        persistState();
+        renderApp();
+      }
+    }
+
+    function addPaycheck() {
+      const period = currentMonth().periods[activePeriod];
+      const name = prompt('Income / Paycheck name:', 'Paycheck');
+      if (!name) return;
+      const day = prompt('Day received:', '15') || '—';
+      const amount = parseFloat(prompt('Amount ($):', '0')) || 0;
+      period.incomes.push({ id: 'inc_' + Date.now(), day, name, amount });
+      persistState();
+      renderApp();
+    }
+
+    function openEditModal(id = null) {
+      const period = currentMonth().periods[activePeriod];
+      const item = id ? period.items.find(i => i.id === id) : null;
+      document.getElementById('editModalHeading').textContent = item ? 'Edit Line Item' : 'Add Line Item';
+      document.getElementById('itemIdField').value = item ? item.id : '';
+      document.getElementById('itemNameField').value = item ? item.name : '';
+      document.getElementById('itemDueField').value = item ? item.due : '';
+      document.getElementById('itemAmountField').value = item ? item.amount : 0;
+      document.getElementById('itemCategoryField').value = item ? item.category : 'Home';
+      document.getElementById('itemNecessityField').value = item ? item.necessity : 'High';
+      document.getElementById('itemTxTypeField').value = item ? item.txType : 'Bank/Card';
+      document.getElementById('itemAutoField').value = item ? item.auto : 'Manual';
+      document.getElementById('deleteItemButton').style.display = item ? 'block' : 'none';
+      openModal('editModal');
+    }
+
+    function saveItemModal() {
+      const period = currentMonth().periods[activePeriod];
+      const id = document.getElementById('itemIdField').value;
+      const updates = {
+        name: document.getElementById('itemNameField').value.trim() || 'Item',
+        due: document.getElementById('itemDueField').value.trim() || '—',
+        amount: parseFloat(document.getElementById('itemAmountField').value) || 0,
+        category: document.getElementById('itemCategoryField').value,
+        necessity: document.getElementById('itemNecessityField').value,
+        txType: document.getElementById('itemTxTypeField').value,
+        auto: document.getElementById('itemAutoField').value
+      };
+      if (id) {
+        const existing = period.items.find(i => i.id === id);
+        Object.assign(existing, updates);
+      } else {
+        period.items.push({ id: 'itm_' + Date.now(), ...updates, paid: false, cleared: false, spent: 0 });
+      }
+      persistState();
+      closeModal('editModal');
+      renderApp();
+    }
+
+    function deleteItemModal() {
+      const id = document.getElementById('itemIdField').value;
+      const period = currentMonth().periods[activePeriod];
+      period.items = period.items.filter(i => i.id !== id);
+      persistState();
+      closeModal('editModal');
+      renderApp();
+    }
+
+    function evaluateSeasonal(name, targetMonthIndex) {
+      const m = targetMonthIndex + 1;
+      const lower = name.toLowerCase();
+      if (lower.includes('jan/apr/jul/oct')) {
+        const match = name.match(/\$(\d+(?:\.\d+)?)/);
+        return [1, 4, 7, 10].includes(m) && match ? parseFloat(match[1]) : 0;
+      }
+      if (lower.includes('mar/jun/sep/dec')) {
+        const match = name.match(/\$(\d+(?:\.\d+)?)/);
+        return [3, 6, 9, 12].includes(m) && match ? parseFloat(match[1]) : 0;
+      }
+      if (lower.includes('mar/sep')) {
+        const match = name.match(/\$(\d+(?:\.\d+)?)/);
+        return [3, 9].includes(m) && match ? parseFloat(match[1]) : 0;
+      }
+      const monthNamesLower = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+      const mentioned = monthNamesLower.map((n, i) => lower.includes(n) ? i + 1 : null).filter(Boolean);
+      if (mentioned.length && (lower.includes('annually') || lower.includes('every ') || lower.includes('pay in') || lower.includes('summer and fall'))) {
+        const match = name.match(/\$(\d+(?:\.\d+)?)/);
+        if (match) return mentioned.includes(m) ? parseFloat(match[1]) : 0;
+      }
+      return null;
+    }
+
+    function getNextMonthInfo() {
+      const cur = currentMonth();
+      let nextMonthIdx = cur.monthIndex + 1;
+      let nextYear = cur.year;
+      if (nextMonthIdx > 11) {
+        nextMonthIdx = 0;
+        nextYear += 1;
+      }
+      return {
+        id: `${nextYear}-${String(nextMonthIdx + 1).padStart(2, '0')}`,
+        label: `${MONTHS[nextMonthIdx]} ${nextYear}`,
+        year: nextYear,
+        monthIndex: nextMonthIdx
+      };
+    }
+
+    function openRollover() {
+      const cur = currentMonth();
+      const next = getNextMonthInfo();
+      document.getElementById('rolloverTargetLabel').textContent = next.label;
+      const adjustments = [];
+      ['p1', 'p2'].forEach(pk => {
+        cur.periods[pk].items.forEach(item => {
+          const sVal = evaluateSeasonal(item.name, next.monthIndex);
+          if (sVal !== null && sVal !== item.amount) {
+            adjustments.push(`• ${item.name}: ${formatMoney(item.amount)} → <strong>${formatMoney(sVal)}</strong>`);
+          }
+        });
+      });
+      document.getElementById('rolloverSeasonalList').innerHTML = adjustments.length
+        ? `<strong>Seasonal updates for ${MONTHS[next.monthIndex]}:</strong><br>${adjustments.join('<br>')}`
+        : `No seasonal rule changes for ${MONTHS[next.monthIndex]}; recurring items carry over as-is.`;
+      openModal('rolloverModal');
+    }
+
+    function confirmRollover() {
+      const cur = currentMonth();
+      const next = getNextMonthInfo();
+      const exists = appState.months.find(m => m.id === next.id);
+      if (exists && !confirm(`${next.label} already exists. Overwrite with fresh rollover?`)) return;
+
+      const clonePeriod = (p) => ({
+        incomes: p.incomes.map(inc => ({ ...inc, id: 'inc_' + Math.random().toString(36).slice(2, 8) })),
+        items: p.items.map(item => {
+          const sVal = evaluateSeasonal(item.name, next.monthIndex);
+          return {
+            ...item,
+            id: 'itm_' + Math.random().toString(36).slice(2, 8),
+            amount: sVal !== null ? sVal : item.amount,
+            paid: false,
+            cleared: false,
+            spent: 0
+          };
+        })
+      });
+
+      const created = {
+        id: next.id,
+        label: next.label,
+        year: next.year,
+        monthIndex: next.monthIndex,
+        periods: {
+          p1: clonePeriod(cur.periods.p1),
+          p2: clonePeriod(cur.periods.p2)
+        }
+      };
+
+      if (exists) {
+        const idx = appState.months.indexOf(exists);
+        appState.months[idx] = created;
+      } else {
+        appState.months.unshift(created);
+      }
+      appState.activeMonthId = next.id;
+      persistState();
+      closeModal('rolloverModal');
+      renderApp();
+    }
+
+    function downloadBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `payperiod-budget-${appState.activeMonthId}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleBackupImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.months) || !parsed.months.length) {
+            alert('Invalid JSON format.');
+            return;
+          }
+          appState = parsed;
+          if (!appState.activeMonthId) appState.activeMonthId = appState.months[0].id;
+          persistState();
+          closeModal('backupModal');
+          renderApp();
+          alert('Imported JSON backup successfully.');
+        } catch (err) {
+          alert('Error importing JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function spendFromEnvelope(id) {
+      const period = currentMonth().periods[activePeriod];
+      const item = period.items.find(i => i.id === id);
+      if (!item) return;
+      const delta = prompt(`Log spending for "${item.name}" (use negative number to undo):`, '');
+      if (delta !== null && !isNaN(parseFloat(delta))) {
+        item.spent = Math.max(0, (item.spent || 0) + parseFloat(delta));
+        persistState();
+        renderApp();
+      }
+    }
+
+    function buildDonutSVG(entries, total) {
+      if (!total || !entries.length) {
+        return `<div style="padding:24px;color:var(--text-muted);font-size:13px;">No non-zero expenses yet.</div>`;
+      }
+      const radius = 58;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+      const slices = entries.map(([label, val], idx) => {
+        const frac = val / total;
+        const dash = frac * circumference;
+        const color = CHART_COLORS[idx % CHART_COLORS.length];
+        const circle = `<circle cx="75" cy="75" r="${radius}" fill="transparent" stroke="${color}" stroke-width="22" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 75 75)" />`;
+        offset += dash;
+        return { label, val, pct: (frac * 100).toFixed(1), color, circle };
+      });
+
+      return `
+        <div class="donut-wrap">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="${radius}" fill="transparent" stroke="#e2e8f0" stroke-width="22" />
+            ${slices.map(s => s.circle).join('')}
+            <text x="75" y="71" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">TOTAL</text>
+            <text x="75" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">${formatMoney(total)}</text>
+          </svg>
+          <div class="donut-legend">
+            ${slices.map(s => `
+              <div class="legend-item">
+                <span class="legend-dot" style="background:${s.color};"></span>
+                <span>${s.label} (${s.pct}%)</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBudgetView(period) {
+      const totalIncome = period.incomes.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      const totalExpense = period.items.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      const moneyLeftOver = totalIncome - totalExpense;
+      const pendingBankApproval = period.items
+        .filter(i => i.paid && !i.cleared)
+        .reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      const totalUnpaidBills = period.items
+        .filter(i => !i.paid)
+        .reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      const totalExpensesRemaining = totalUnpaidBills + pendingBankApproval;
+      const visibleUnpaidTotal = period.items
+        .filter(i => !i.paid && (selectedCategory === 'All' || i.category === selectedCategory))
+        .reduce((acc, i) => acc + Number(i.amount || 0), 0);
+
+      const isStarterBlank = totalIncome === 0 && totalExpense === 0;
+
+      let visibleItems = period.items.filter(i => (!hideZeroItems || Number(i.amount || 0) > 0));
+      if (selectedCategory !== 'All') {
+        visibleItems = visibleItems.filter(i => i.category === selectedCategory);
+      }
+
+      const unpaidList = visibleItems.filter(i => !i.paid);
+      const paidList = visibleItems.filter(i => i.paid);
+      const categories = ['All', ...new Set(period.items.map(i => i.category))];
+
+      const renderItemCard = (item) => {
+        const necClass = item.necessity === 'High' ? 'nec-high' : (item.necessity === 'Medium' ? 'nec-medium' : 'nec-low');
+        return `
+          <div class="item-card ${item.paid ? 'paid-state' : ''}">
+            <div class="item-top">
+              <div class="item-title">${item.name}</div>
+              <div class="item-amount" onclick="openEditModal('${item.id}')">${formatMoney(item.amount)}</div>
+            </div>
+            <div class="badge-row">
+              ${item.due && item.due !== '—' ? `<span class="badge">Due ${item.due}</span>` : ''}
+              <span class="badge cat-pill">${item.category}</span>
+              <span class="badge ${necClass}">${item.necessity}</span>
+              <span class="badge">${item.txType}</span>
+              <span class="badge">${item.auto}</span>
+            </div>
+            <div class="item-controls">
+              <button class="status-btn ${item.paid ? 'paid-on' : ''}" onclick="toggleItemFlag('${item.id}', 'paid')">
+                ${item.paid ? '✓ Paid' : 'Paid'}
+              </button>
+              <button class="status-btn ${item.cleared ? 'bank-on' : ''}" onclick="toggleItemFlag('${item.id}', 'cleared')">
+                ${item.cleared ? '✓ Came Out of Bank' : 'Came Out of Bank'}
+              </button>
+              <button class="edit-btn" onclick="openEditModal('${item.id}')">Edit</button>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        ${isStarterBlank ? `
+          <div class="callout-info">
+            <strong>Generic Template Active:</strong> Tap <strong>JSON Backup</strong> at the top to import your private JSON file, or tap any line item to customize amounts.
+          </div>
+        ` : ''}
+
+        <div class="hero-card">
+          <div>
+            <div class="hero-label">Money Left Over</div>
+            <div class="hero-value">${formatMoney(moneyLeftOver)}</div>
+          </div>
+          <div style="margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,0.18);display:flex;justify-content:space-between;align-items:center;color:#fde047;">
+            <span class="hero-label" style="margin:0;font-size:11px;opacity:1;">Remaining Unpaid Bills</span>
+            <span style="font-size:19px;font-weight:800;letter-spacing:-0.01em;">${formatMoney(totalUnpaidBills)}</span>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.18);display:flex;justify-content:space-between;align-items:center;color:#fde047;">
+            <span class="hero-label" style="margin:0;font-size:11px;opacity:1;">Pending Bank Approval</span>
+            <span style="font-size:19px;font-weight:800;letter-spacing:-0.01em;">${formatMoney(pendingBankApproval)}</span>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.18);display:flex;justify-content:space-between;align-items:center;color:#fca5a5;">
+            <span class="hero-label" style="margin:0;font-size:11px;opacity:1;">Total Expenses Remaining</span>
+            <span style="font-size:19px;font-weight:800;letter-spacing:-0.01em;">${formatMoney(totalExpensesRemaining)}</span>
+          </div>
+          <div class="hero-footer" style="margin-top:10px;padding-top:10px;">
+            <span>Income: ${formatMoney(totalIncome)}</span>
+            <span>Total Expenses: ${formatMoney(totalExpense)}</span>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">Paychecks / Income</span>
+          <button class="btn" onclick="addPaycheck()">+ Add Income</button>
+        </div>
+        <div class="surface-card">
+          ${period.incomes.map((inc, idx) => `
+            <div class="paycheck-row" onclick="editPaycheck(${idx})">
+              <div>
+                <div class="paycheck-name">${inc.name}</div>
+                <div class="paycheck-sub">Day ${inc.day} • Tap amount to edit</div>
+              </div>
+              <div class="paycheck-amt">${formatMoney(inc.amount)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">Budget Plan (${visibleItems.length})</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" onclick="hideZeroItems = !hideZeroItems; renderApp();">
+              ${hideZeroItems ? 'Show $0' : 'Hide $0'}
+            </button>
+            <button class="btn btn-green" onclick="openEditModal()">+ Add Item</button>
+          </div>
+        </div>
+
+        <div class="chip-row">
+          ${categories.map(cat => `
+            <button class="filter-chip ${selectedCategory === cat ? 'active' : ''}" onclick="selectedCategory = '${cat}'; renderApp();">${cat}</button>
+          `).join('')}
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">Not "Paid" (${unpaidList.length})</span>
+          <span style="font-size:13px;font-weight:800;color:var(--red);">${formatMoney(visibleUnpaidTotal)} remaining</span>
+        </div>
+        ${unpaidList.length ? unpaidList.map(renderItemCard).join('') : '<div style="font-size:13px;color:var(--text-muted);padding:6px 0;">No items in Not "Paid".</div>'}
+
+        <div class="sec-head"><span class="sec-title">Is "Paid" (${paidList.length})</span></div>
+        ${paidList.length ? paidList.map(renderItemCard).join('') : '<div style="font-size:13px;color:var(--text-muted);padding:6px 0;">No items in Is "Paid".</div>'}
+      `;
+    }
+
+    function renderEnvelopesView(period) {
+      const envelopes = period.items.filter(i => i.txType === 'Cash' || i.category === 'Groceries');
+      return `
+        <div class="sec-head" style="margin-top:0;">
+          <span class="sec-title">Cash & Grocery Envelopes (${activePeriod === 'p1' ? '1st – 15th' : '16th – 31st'})</span>
+        </div>
+        ${envelopes.map(env => {
+          const allocated = Number(env.amount || 0);
+          const spent = Number(env.spent || 0);
+          const remaining = allocated - spent;
+          const pct = allocated > 0 ? Math.min(100, (spent / allocated) * 100) : 0;
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <div class="item-title">${env.name}</div>
+                  <div class="paycheck-sub">${env.txType} • Allocated: ${formatMoney(allocated)}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:16px;font-weight:800;color:${remaining < 0 ? 'var(--red)' : 'var(--green-dark)'};">${formatMoney(remaining)} left</div>
+                  <div class="paycheck-sub">Spent: ${formatMoney(spent)}</div>
+                </div>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill ${remaining < 0 ? 'danger' : ''}" style="width:${pct}%;"></div>
+              </div>
+              <button class="btn" style="width:100%;justify-content:center;" onclick="spendFromEnvelope('${env.id}')">+ Log Spend</button>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderAnalyticsView(period) {
+      const totalOut = period.items.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      const catTotals = {};
+      const necTotals = { High: 0, Medium: 0, Low: 0 };
+
+      period.items.forEach(i => {
+        const amt = Number(i.amount || 0);
+        if (amt > 0) {
+          catTotals[i.category] = (catTotals[i.category] || 0) + amt;
+          necTotals[i.necessity] = (necTotals[i.necessity] || 0) + amt;
+        }
+      });
+
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const sortedNec = Object.entries(necTotals).filter(([, v]) => v > 0);
+
+      return `
+        <div class="sec-head" style="margin-top:0;"><span class="sec-title">Money Out by Category</span></div>
+        <div class="surface-card">${buildDonutSVG(sortedCats, totalOut)}</div>
+
+        <div class="sec-head"><span class="sec-title">Money Out by Necessity Level</span></div>
+        <div class="surface-card">${buildDonutSVG(sortedNec, totalOut)}</div>
+      `;
+    }
+
+    function renderDataView() {
+      return `
+        <div class="sec-head" style="margin-top:0;"><span class="sec-title">Local Storage & JSON Backup</span></div>
+        <div class="surface-card" style="padding:16px;">
+          <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
+            Your budget records are stored locally in Safari on this iPhone. Use JSON Backup to import your private dataset or save a snapshot to your Files app.
+          </p>
+          <button class="btn-full" style="background:var(--blue);color:#fff;" onclick="downloadBackupJSON()">Download JSON Backup</button>
+          <button class="btn-full" style="background:var(--bg-subtle);color:var(--text-main);" onclick="openModal('backupModal')">Import JSON File</button>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      renderMonthDropdown();
+      const period = currentMonth().periods[activePeriod];
+      const main = document.getElementById('mainView');
+      if (activeTab === 'budget') main.innerHTML = renderBudgetView(period);
+      else if (activeTab === 'envelopes') main.innerHTML = renderEnvelopesView(period);
+      else if (activeTab === 'analytics') main.innerHTML = renderAnalyticsView(period);
+      else main.innerHTML = renderDataView();
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
